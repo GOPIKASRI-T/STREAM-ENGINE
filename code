@@ -1,0 +1,111 @@
+package com.studyopedia;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class TransactionNotifierGUI extends JFrame {
+    private JTextField minTransactionField;
+    private JTextField numberOfTransactionsField;
+    private JTextField amountField;
+    private JTextField typeField;
+    private JTextField purposeField;
+    private JTextArea notificationArea;
+    private JCheckBox notifyFamilyCheckBox;
+    private int transactionCount = 0;
+    private int totalTransactions;
+
+    public TransactionNotifierGUI() {
+        setTitle("Transaction Notifier");
+        setSize(400, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new GridLayout(0, 2));
+
+        // Notification preference
+        notifyFamilyCheckBox = new JCheckBox("Notify family about transactions");
+        add(notifyFamilyCheckBox);
+        
+        // Minimum transaction amount
+        add(new JLabel("Minimum transaction amount:"));
+        minTransactionField = new JTextField();
+        add(minTransactionField);
+
+        // Number of transactions
+        add(new JLabel("Number of transactions:"));
+        numberOfTransactionsField = new JTextField();
+        add(numberOfTransactionsField);
+
+        // Transaction details
+        add(new JLabel("Amount:"));
+        amountField = new JTextField();
+        add(amountField);
+
+        add(new JLabel("Type (Deposit/Withdrawal):"));
+        typeField = new JTextField();
+        add(typeField);
+
+        add(new JLabel("Purpose:"));
+        purposeField = new JTextField();
+        add(purposeField);
+
+        // Buttons
+        JButton submitButton = new JButton("Submit Transaction");
+        add(submitButton);
+        JButton startButton = new JButton("Start Transaction Entry");
+        add(startButton);
+
+        // Notification area
+        notificationArea = new JTextArea();
+        notificationArea.setEditable(false);
+        add(new JScrollPane(notificationArea));
+
+        // Action listeners
+        startButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                transactionCount = 0;
+                totalTransactions = Integer.parseInt(numberOfTransactionsField.getText());
+                notificationArea.setText("Ready to enter " + totalTransactions + " transactions.\n");
+            }
+        });
+
+        submitButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (transactionCount < totalTransactions) {
+                    double amount = Double.parseDouble(amountField.getText());
+                    String type = typeField.getText().trim();
+                    String purpose = purposeField.getText().trim();
+                    double minTransactionAmount = Double.parseDouble(minTransactionField.getText());
+
+                    // Process transaction
+                    if (type.equalsIgnoreCase("Deposit")) {
+                        notificationArea.append("Notification to User: Your deposit of " + amount + " has been recorded for purpose: " + purpose + "\n");
+                    } else if (type.equalsIgnoreCase("Withdrawal")) {
+                        notificationArea.append("Notification to User: Your withdrawal of " + amount + " has been recorded for purpose: " + purpose + "\n");
+                    }
+
+                    // Notify family if applicable
+                    if (notifyFamilyCheckBox.isSelected() && amount >= minTransactionAmount) {
+                        notificationArea.append("Notification to Family: A " + type.toLowerCase() + " of " + amount + " was made for purpose: " + purpose + "\n");
+                    }
+
+                    transactionCount++;
+                    amountField.setText("");
+                    typeField.setText("");
+                    purposeField.setText("");
+                } else {
+                    notificationArea.append("All transactions have been entered.\n");
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            TransactionNotifierGUI gui = new TransactionNotifierGUI();
+            gui.setVisible(true);
+        });
+    }
+}
